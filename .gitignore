@@ -1,0 +1,26 @@
+build/
+.xmake/
+dist/
+.clibdt/
+bin/
+obj/
+*.dll
+*.pdb
+*.lib
+*.exp
+*.obj
+*.ilk
+
+# Editors and IDEs
+.vs/
+.vscode/
+*.user
+*.suo
+compile_commands.json
+
+# ClibDT's working files
+.clibdt-operation.lock
+
+# Logs and scratch
+*.log
+*.tmp

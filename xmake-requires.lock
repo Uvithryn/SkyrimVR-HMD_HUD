@@ -1,0 +1,71 @@
+{
+    __meta__ = {
+        version = "1.0"
+    },
+    ["windows|x64"] = {
+        ["cmake#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "3.31.6-msvc6"
+        },
+        ["directxmath 2024.02#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "2024.02"
+        },
+        ["directxtk 24.2.0#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "24.2.0"
+        },
+        ["imgui#de758ad8"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "v1.92.9"
+        },
+        ["ninja#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "1.12.1"
+        },
+        ["nlohmann_json#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "v3.12.0"
+        },
+        ["rapidcsv v8.92#31fecfc4"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "v8.92"
+        },
+        ["spdlog v1.16.0#9c36f0a9"] = {
+            repo = {
+                branch = "master",
+                commit = "18141c1bb0b1cc85f3ef5dcb0112e0189f51279a",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "v1.16.0"
+        }
+    }
+}
