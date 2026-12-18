@@ -2,7 +2,7 @@
 
 An SKSE plugin for Skyrim VR that tethers the HUD to your headset, like a fighter pilot's helmet display. It copies the game's own HUD elements, live and pixel for pixel, onto head-locked planes drawn by ImGui VR Helper, where each one can be moved, resized, styled and shown only when you want it. It also adds a vanilla-style shout meter, a breath meter and an optional crosshair, and it picks up other mods' SkyUI widgets automatically.
 
-**Download and full description:** [Head-Locked HUD VR on Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/XXXXXX)
+**Download and full description:** [Head-Locked HUD VR on Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/200697)
 
 ## Building
 
@@ -62,8 +62,7 @@ The ImGui VR Helper client API in `extern/imgui-vr-helper/api/` is by alandtse, 
 
 ## Credits
 
-- alandtse, for [ImGui VR Helper](https://github.com/alandtse/imgui-vr-helper) and CommonLibVR.
-- The SKSE team, for SKSEVR.
-- Supertron, for ClibDT.
-- powerofthree, whose [Oxygen Meter](https://github.com/powerof3/OxygenMeter) showed how to read the player's breath.
-- Omar Cornut and contributors, for [Dear ImGui](https://github.com/ocornut/imgui), and Niels Lohmann, for [JSON for Modern C++](https://github.com/nlohmann/json).
+- [alandtse](https://www.nexusmods.com/profile/alandtse), for [ImGui VR Helper](https://github.com/alandtse/imgui-vr-helper) and [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG).
+- The SKSE team, for [SKSEVR](https://skse.silverlock.org/).
+- [powerofthree](https://www.nexusmods.com/skyrimspecialedition/users/2148728), whose [Oxygen Meter](https://www.nexusmods.com/skyrimspecialedition/mods/57452) showed how to read the player's breath.
+- [Supertron](https://www.nexusmods.com/skyrimspecialedition/users/4273180), for [ClibDT](https://www.nexusmods.com/skyrimspecialedition/mods/154240).
