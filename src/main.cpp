@@ -642,7 +642,7 @@ namespace
 
 	// Bump this whenever the default config below changes, so existing
 	// 00_default.json files are replaced with the new one.
-	constexpr int kDefaultsVersion = 15;
+	constexpr int kDefaultsVersion = 1;
 
 	constexpr const char* kDefaultConfig = R"({
   // HMD HUD default config. Comments like this one are allowed.
@@ -652,7 +652,7 @@ namespace
   // alphabetical order, and later files override earlier ones, so put your
   // changes in a later one (99_user.json, say) containing only what you
   // want to change: settings by name, elements by "path".
-  "defaultsVersion": 15,
+  "defaultsVersion": 1,
   //
   // The settings window (pick "HMD HUD settings" in ImGui VR Helper's
   // Shift+F4 menu, press Shift+F10, or hold both hands near your face and
