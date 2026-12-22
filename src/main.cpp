@@ -71,7 +71,7 @@ namespace logger = SKSE::log;
 namespace Plugin
 {
 	inline constexpr std::string_view NAME = "SkyrimVR-HMD_HUD"sv;
-	inline constexpr const char*      VERSION = "1.0.0";
+	inline constexpr const char*      VERSION = "1.1.0";
 }
 
 namespace
@@ -631,6 +631,7 @@ namespace
 		std::vector<VanillaMesh>            vanillaMeshes;
 		bool                                restoreVanillaNodeNames = true;  // undo HUD mods' renamed nodes
 		bool                                hideInMenus = true;  // main menu, loading screens, pause menu
+		float                               opacity = 1.0f;      // the whole HUD's (0.1 to 1), on top of each element's own
 		bool                                moveModWidgets = true;  // move mod widgets off vanilla elements (while the vanilla panel is hidden)
 		float                               keptSubtitleScale = 1.0f;   // the kept vanilla subtitles panel's size (0 to 2)
 		float                               keptSubtitleOffset = 0.0f;  // ...and how far it's moved up (+) or down (-), in panel heights
@@ -669,7 +670,8 @@ namespace
   // Other mods can add on/off states, such as "visorDown" from a helmet
   // visor mod (on: "Visor down", off: "Visor up"). A state's id means while
   // it's on, "whileNot:<id>" while it's off. "activeWhen" shows this whole
-  // HUD only then; elements can list "while:<id>" or "whileNot:<id>" in
+  // HUD only then (while it's hidden, the vanilla HUD meshes all show as the
+  // game has them); elements can list "while:<id>" or "whileNot:<id>" in
   // their "show"; vanilla meshes can be set to "<id>" or "whileNot:<id>" to
   // hide them only then. A state whose mod isn't installed always counts as
   // applying, so nothing disappears without it.
@@ -711,6 +713,10 @@ namespace
   // meshes' nodes, which stops VRIK finding the compass. true renames them
   // back to vanilla's names while the game runs; the files aren't touched.
   "restoreVanillaNodeNames": true,
+
+  // The whole HUD's opacity (0.1 to 1). Each element's own "opacity"
+  // applies on top of it.
+  "opacity": 1,
 
   // Hide our HUD in the main menu, on loading screens, and in every menu
   // that pauses the game (inventory, magic, map, journal, skills and so on),
@@ -990,6 +996,9 @@ namespace
 
 		c.restoreVanillaNodeNames = j.value("restoreVanillaNodeNames", true);
 		c.hideInMenus = j.value("hideInMenus", true);
+		if (auto o = j.find("opacity"); o != j.end() && o->is_number()) {
+			c.opacity = std::clamp(o->get<float>(), 0.1f, 1.0f);
+		}
 		c.moveModWidgets = j.value("moveModWidgets", true);
 		if (auto ks = j.find("keptSubtitles"); ks != j.end() && ks->is_object()) {
 			c.keptSubtitleScale = std::clamp(ks->value("scale", 1.0f), 0.0f, 2.0f);
@@ -1373,6 +1382,7 @@ namespace
 		j["vanillaMeshes"] = meshes;
 		j["restoreVanillaNodeNames"] = c.restoreVanillaNodeNames;
 		j["hideInMenus"] = c.hideInMenus;
+		j["opacity"] = Tidy(c.opacity);
 		j["moveModWidgets"] = c.moveModWidgets;
 		j["keptSubtitles"] = { { "scale", Tidy(c.keptSubtitleScale) }, { "offset", Tidy(c.keptSubtitleOffset) } };
 
@@ -3379,6 +3389,7 @@ namespace
 	bool HudCanShow();  // below, with the helper clients
 
 	std::atomic<bool> g_trimInfoPanel{ false };  // show only the info panel's subtitles (the render thread applies it)
+	std::atomic<bool> g_hudGatedOff{ false };    // hidden by "activeWhen" (another mod's state), fully faded out
 
 	// Where the kept subtitles panel sits in its mesh (its own coordinates),
 	// measured when the info panel is trimmed, for resizing and moving it.
@@ -3401,8 +3412,11 @@ namespace
 		// Only hide vanilla meshes while our HUD can actually be seen. If
 		// ImGui VR Helper is missing or not connected, the vanilla HUD stays,
 		// so players are never left with no HUD at all.
-		const bool canShow = HudCanShow();
+		// The same while "activeWhen" (another mod's state, such as the visor
+		// being up) hides our HUD: the vanilla HUD comes back, untrimmed, once
+		// ours has finished fading out, and goes again as ours appears.
 		const auto               cfg = ConfigSnapshot();
+		const bool canShow = HudCanShow() && !(g_hudGatedOff.load() && !cfg->activeWhen.empty());
 		const bool               restoreNames = cfg->restoreVanillaNodeNames;
 		std::vector<std::string> names;
 		bool keepSubtitles = false;
@@ -5041,6 +5055,9 @@ namespace
 			Tip("Opens or closes this window from the keyboard. ImGui VR Helper's own menu (Shift+F4) always works too.");
 		}
 
+		changed |= SliderF("HUD opacity", a_cfg.opacity, 0.1f, 1.0f);
+		Tip("Fades the whole HUD. Each element's own opacity applies on top of this.");
+
 		// Show the whole HUD only while one side of another mod's state applies.
 		{
 			auto conds = Conditions();
@@ -5072,7 +5089,7 @@ namespace
 					a_cfg.activeWhen = refs[static_cast<std::size_t>(current)];
 					changed = true;
 				}
-				Tip("Shows the whole HUD all the time, or only while another mod's state applies.");
+				Tip("Shows the whole HUD all the time, or only while another mod's state applies. While it's hidden, the vanilla HUD shows as normal.");
 			}
 		}
 
@@ -6320,6 +6337,7 @@ namespace
 		if (!activeWhen.empty() && !g_menuOpen && !StateRefOn(activeWhen) && !holdVisible) {
 			hideNow = true;  // only shown while another mod's condition is on (the visor's down, say)
 		}
+		g_hudGatedOff = hideNow;  // (the vanilla HUD shows meanwhile: see ApplyVanillaHiding)
 		if (hideInMenus && !g_menuOpen && !hideNow) {
 			if (auto* ui = RE::UI::GetSingleton()) {
 				// Like vanilla, the HUD is hidden whenever a menu that pauses the
@@ -6351,7 +6369,8 @@ namespace
 			g_drawCtx = context;  // for draw callbacks (the meters' frame opacity)
 			// Fully faded out (partway through a fade or flicker): not drawn,
 			// so the helper skips the plane for that moment.
-			const float planeAlpha = planeNow[plane].alpha;
+			// (Times the whole HUD's opacity, applied the same way as a fade.)
+			const float planeAlpha = planeNow[plane].alpha * std::clamp(cfg.opacity, 0.1f, 1.0f);
 			if (planeAlpha <= 0.0f) {
 				continue;
 			}
@@ -6699,7 +6718,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterfac
 {
 	a_info->infoVersion = SKSE::PluginInfo::kVersion;
 	a_info->name = "SkyrimVR-HMD_HUD";
-	a_info->version = 1;  // major version, for SKSE's plugin list
+	a_info->version = 1.1;  // major version, for SKSE's plugin list
 
 	return !a_skse->IsEditor();
 }
